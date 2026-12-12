@@ -2,12 +2,21 @@ version: 2
 updates:
   - package-ecosystem: nuget
     directory: /
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
     groups:
       test-dependencies:
         patterns: ["Microsoft.NET.Test.Sdk", "xunit*"]
+      all-nuget:
+        patterns:
+          - "*"
   - package-ecosystem: github-actions
     directory: /
+    open-pull-requests-limit: 3
+    groups:
+      all-github-actions:
+        patterns:
+          - "*"
     schedule:
       interval: weekly
