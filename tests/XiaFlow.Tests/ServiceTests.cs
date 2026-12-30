@@ -98,6 +98,7 @@ namespace XiaFlow.Tests
         public void VerifyFile_Detects_Mismatch()
         {
             var p = Path.Combine(Path.GetTempPath(), "xiaflow-tests", "verify-" + Guid.NewGuid().ToString("N") + ".bin");
+            Directory.CreateDirectory(Path.GetDirectoryName(p)!);
             File.WriteAllBytes(p, new byte[] { 1, 2, 3, 4 });
             try
             {
