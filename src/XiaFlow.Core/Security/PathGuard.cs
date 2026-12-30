@@ -109,7 +109,13 @@ namespace XiaFlow.Core.Security
                 if (!isDir)
                 {
                     report.FileCount++;
-                    report.TotalUncompressedBytes += Math.Max(0, size);
+                    // Archive metadata is untrusted. Saturate instead of allowing a
+                    // malicious collection of entries to wrap the total below the
+                    // configured bomb limit.
+                    var nonNegativeSize = Math.Max(0, size);
+                    report.TotalUncompressedBytes = report.TotalUncompressedBytes > long.MaxValue - nonNegativeSize
+                        ? long.MaxValue
+                        : report.TotalUncompressedBytes + nonNegativeSize;
                     if (size > limits.MaxSingleFileBytes)
                         report.Violations.Add($"超大文件（{FormatBytes(size)} 超过限制 {FormatBytes(limits.MaxSingleFileBytes)}）: {rawName}");
                 }
@@ -125,7 +131,10 @@ namespace XiaFlow.Core.Security
             {
                 Directory.CreateDirectory(targetDir);
                 var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(targetDir)) ?? "C:\\");
-                long needed = (long)(report.TotalUncompressedBytes * limits.FreeSpaceFactor);
+                var estimatedSpace = report.TotalUncompressedBytes * limits.FreeSpaceFactor;
+                long needed = double.IsNaN(estimatedSpace) || estimatedSpace >= long.MaxValue
+                    ? long.MaxValue
+                    : estimatedSpace <= 0 ? 0 : (long)estimatedSpace;
                 if (drive.IsReady && drive.AvailableFreeSpace < needed)
                     report.Violations.Add($"磁盘空间不足：需要约 {FormatBytes(needed)}，当前可用 {FormatBytes(drive.AvailableFreeSpace)}");
             }
