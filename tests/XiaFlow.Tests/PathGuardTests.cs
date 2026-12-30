@@ -88,6 +88,27 @@ namespace XiaFlow.Tests
         }
 
         [Fact]
+        public void Evaluate_Free_Space_Preview_Saturates_On_Large_Metadata()
+        {
+            var ws = TestEnv.NewWorkspace();
+            try
+            {
+                var entries = new List<(string, long, bool, bool)>
+                {
+                    ("huge.bin", long.MaxValue, false, false),
+                };
+                var report = PathGuard.EvaluateExtraction(entries, ws, new ExtractSafetyLimits
+                {
+                    MaxTotalUncompressedBytes = long.MaxValue,
+                    MaxSingleFileBytes = long.MaxValue,
+                });
+
+                Assert.Contains(report.Violations, v => v.StartsWith("磁盘空间不足：", StringComparison.Ordinal));
+            }
+            finally { TestEnv.Cleanup(ws); }
+        }
+
+        [Fact]
         public void Evaluate_Symlink_Skip()
         {
             var ws = TestEnv.NewWorkspace();

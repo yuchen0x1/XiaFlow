@@ -131,7 +131,10 @@ namespace XiaFlow.Core.Security
             {
                 Directory.CreateDirectory(targetDir);
                 var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(targetDir)) ?? "C:\\");
-                long needed = (long)(report.TotalUncompressedBytes * limits.FreeSpaceFactor);
+                var estimatedSpace = report.TotalUncompressedBytes * limits.FreeSpaceFactor;
+                long needed = double.IsNaN(estimatedSpace) || estimatedSpace >= long.MaxValue
+                    ? long.MaxValue
+                    : estimatedSpace <= 0 ? 0 : (long)estimatedSpace;
                 if (drive.IsReady && drive.AvailableFreeSpace < needed)
                     report.Violations.Add($"磁盘空间不足：需要约 {FormatBytes(needed)}，当前可用 {FormatBytes(drive.AvailableFreeSpace)}");
             }
