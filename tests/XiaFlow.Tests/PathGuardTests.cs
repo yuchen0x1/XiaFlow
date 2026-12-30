@@ -63,6 +63,31 @@ namespace XiaFlow.Tests
         }
 
         [Fact]
+        public void Evaluate_Byte_Total_Saturates_On_Malicious_Metadata_Overflow()
+        {
+            var ws = TestEnv.NewWorkspace();
+            try
+            {
+                var entries = new List<(string, long, bool, bool)>
+                {
+                    ("first.bin", long.MaxValue, false, false),
+                    ("second.bin", 1, false, false),
+                };
+                var report = PathGuard.EvaluateExtraction(entries, ws, new ExtractSafetyLimits
+                {
+                    MaxTotalUncompressedBytes = long.MaxValue - 1,
+                    MaxSingleFileBytes = long.MaxValue,
+                    FreeSpaceFactor = 0,
+                });
+
+                Assert.Equal(long.MaxValue, report.TotalUncompressedBytes);
+                Assert.False(report.IsSafe);
+                Assert.Contains(report.Violations, v => v.Contains("超过安全限制"));
+            }
+            finally { TestEnv.Cleanup(ws); }
+        }
+
+        [Fact]
         public void Evaluate_Symlink_Skip()
         {
             var ws = TestEnv.NewWorkspace();

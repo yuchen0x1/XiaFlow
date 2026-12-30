@@ -6,7 +6,7 @@
 
 现代化的 Windows 专业压缩、解压、文件管理、批量处理与自动备份软件
 
-`v1.1.0` · Windows 桌面 · Windows / Linux / macOS CLI · [7-Zip 26.06 引擎](https://github.com/ip7z/7zip/releases/tag/26.06)
+`v1.1.1` · Windows 桌面 · Windows / Linux / macOS CLI · [7-Zip 26.06 引擎](https://github.com/ip7z/7zip/releases/tag/26.06)
 
 </div>
 
@@ -17,6 +17,10 @@
 匣流（XiaFlow）是一款集**文件压缩、文件解压、压缩包管理、批量处理、自动备份、文件校验、任务调度、右键菜单和自动更新**于一体的专业级 Windows 桌面软件。UI 与压缩引擎完全分离（7z.exe 独立进程 + LZ4 管理实现），后台任务统一调度，支持深色 / 浅色双主题。
 
 ## 最新更新
+
+### v1.1.1 · 2026-12-30
+
+修复归档条目声明尺寸累加时的整数溢出，避免恶意元数据绕过解压总量限制。超限归档会在解压预检阶段被拒绝。
 
 ### v1.1.0 · 2026-11-18
 
@@ -67,18 +71,18 @@
 
 ### 安装版（推荐）
 
-1. 从 [GitHub Releases](https://github.com/yuchen0x1/XiaFlow/releases/latest) 下载 `XiaFlow-1.1.0-setup-x64.exe`
+1. 从 [GitHub Releases](https://github.com/yuchen0x1/XiaFlow/releases/latest) 下载 `XiaFlow-1.1.1-setup-x64.exe`
 2. 运行安装向导：自定义安装路径、桌面快捷方式、右键菜单与「打开方式」候选均为可选项
 3. 用户级安装（无需管理员权限）；卸载保留用户备份数据（`%APPDATA%\XiaFlow`）
 
 ### 便携版
 
-1. 从 [GitHub Releases](https://github.com/yuchen0x1/XiaFlow/releases/latest) 下载 `XiaFlow-1.1.0-portable-x64.zip` 并解压到新目录
+1. 从 [GitHub Releases](https://github.com/yuchen0x1/XiaFlow/releases/latest) 下载 `XiaFlow-1.1.1-portable-x64.zip` 并解压到新目录
 2. 运行 `XiaFlow.exe` 即可，无需安装；数据目录仍位于 `%APPDATA%\XiaFlow`（配置 / 备份索引 / 密码库）
 
 ### 命令行版
 
-下载 `XiaFlow-1.1.0-cli.zip`，解压到新目录。安装 .NET 10 Runtime 和 [7-Zip 26.06](https://github.com/ip7z/7zip/releases/tag/26.06)，将 `XIAFLOW_ENGINE_DIR` 指向放置 `7z.exe`（Windows）或 `7zz`（Linux/macOS）的绝对目录。
+下载 `XiaFlow-1.1.1-cli.zip`，解压到新目录。安装 .NET 10 Runtime 和 [7-Zip 26.06](https://github.com/ip7z/7zip/releases/tag/26.06)，将 `XIAFLOW_ENGINE_DIR` 指向放置 `7z.exe`（Windows）或 `7zz`（Linux/macOS）的绝对目录。
 
 ```sh
 dotnet xiaflow-cli.dll --help

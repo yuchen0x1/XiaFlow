@@ -35,7 +35,8 @@ jobs:
           $notes = [regex]::Match((Get-Content docs/releases/release-notes.md -Raw), "(?ms)^## \[$([regex]::Escape($version))\].*?(?=^## \[|\z)")
           if (!$notes.Success) { throw 'Release notes are missing.' }
           New-Item -ItemType Directory artifacts -Force | Out-Null
-          $notes.Value.Trim() | Set-Content -LiteralPath artifacts/release-notes.md
+          ($notes.Value -replace "(?m)^## \[$([regex]::Escape($version))\]\s*", '').Trim() |
+            Set-Content -LiteralPath artifacts/release-notes.md
           "version=$version" >> $env:GITHUB_OUTPUT
       - run: ./scripts/validate.ps1
       - name: Install Inno Setup
